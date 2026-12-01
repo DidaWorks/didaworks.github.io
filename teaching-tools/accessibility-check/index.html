@@ -52,7 +52,7 @@
   .summary b{color:var(--blue)}
   details{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer}
   .note{background:var(--tint);border-left:4px solid var(--blue);padding:8px 12px;font-size:.88rem;border-radius:0 4px 4px 0;margin-top:10px}
-  footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
+  .toolfoot,footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   label.inline{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:0 14px 0 0}
   h3{margin:18px 0 2px;color:var(--blue);font-size:1rem}
@@ -133,8 +133,8 @@
   <p class="hint">A syllabus, assignment sheet, handout or reading guide saved as .docx. For a PDF, check the Word file it came from, then save a new PDF.</p>
   <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="fileName">
     <strong>Drop a .docx here</strong>, or press Enter to choose a file
-    <input type="file" id="file" accept=".docx" class="sr" aria-label="Choose a .docx file">
   </div>
+    <input type="file" id="file" tabindex="-1" accept=".docx" class="sr" aria-label="Choose a .docx file">
   <div class="status" id="fileName" aria-live="polite">No file chosen.</div>
 </section>
 
@@ -149,11 +149,10 @@
   </div>
   <div class="note">This is a quick check, not a compliance review. It can't judge whether alt text is good, whether reading order makes sense, or whether color alone carries meaning. Run Word's own Check Accessibility (Review tab) too, and follow your campus accessibility office and tools such as Ally.</div>
 </section>
-</main>
-
-<footer>
+<div class="toolfoot">
   <p>Prototype. Checks Word (.docx) files against common WCAG 2.1 AA issues. Reads the file with JSZip (MIT License). Nothing is sent anywhere.</p>
-</footer>
+</div>
+</main>
 
 <script>
 (function(){

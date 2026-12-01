@@ -51,7 +51,7 @@
   .summary b{color:var(--blue)}
   details{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer}
   .note{background:var(--tint);border-left:4px solid var(--blue);padding:8px 12px;font-size:.88rem;border-radius:0 4px 4px 0;margin-top:10px}
-  footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
+  .toolfoot,footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   label.inline{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:0 14px 0 0}
   h3{margin:18px 0 2px;color:var(--blue);font-size:1rem}
@@ -129,12 +129,12 @@
   <p class="hint">Download the caption file from your video platform first (usually under Captions or Subtitles, as .vtt or .srt). Adding the video is optional, but it lets you hear each line as you fix it.</p>
   <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="capName">
     <strong>Drop a .vtt or .srt file here</strong>, or press Enter to choose one
-    <input type="file" id="capFile" accept=".vtt,.srt,text/vtt" class="sr" aria-label="Choose a .vtt or .srt caption file">
   </div>
+    <input type="file" id="capFile" tabindex="-1" accept=".vtt,.srt,text/vtt" class="sr" aria-label="Choose a .vtt or .srt caption file">
   <div class="status" id="capName" aria-live="polite">No caption file yet.</div>
   <div class="row">
     <button type="button" class="secondary" id="vidBtn">Add the video (optional)</button>
-    <input type="file" id="vidFile" accept="video/*" class="sr" aria-label="Choose the video file">
+    <input type="file" id="vidFile" tabindex="-1" accept="video/*" class="sr" aria-label="Choose the video file">
     <span class="status" id="vidName" style="margin-top:0">No video.</span>
   </div>
 </section>
@@ -164,7 +164,7 @@
     <button type="button" id="applyRules">Apply my word list</button>
     <button type="button" class="secondary" id="exportRules">Export list</button>
     <button type="button" class="secondary" id="importRulesBtn">Import list</button>
-    <input type="file" id="importRules" accept=".txt,text/plain" class="sr" aria-label="Choose a word list file">
+    <input type="file" id="importRules" tabindex="-1" accept=".txt,text/plain" class="sr" aria-label="Choose a word list file">
     <span class="status" id="rulesMsg" aria-live="polite" style="margin-top:0"></span>
   </div>
 </section>
@@ -197,11 +197,10 @@
   </div>
   <div class="note">Upload the saved file back where the video lives, usually as a replacement or new caption file in the video's caption or subtitle settings (Kaltura, Panopto, YouTube Studio, Canvas Studio). Use .vtt unless the platform asks for .srt. Your edits are also kept in this browser until you start a new file.</div>
 </section>
-</main>
-
-<footer>
+<div class="toolfoot">
   <p>Prototype. Reads WebVTT (.vtt) and SubRip (.srt). It doesn't make captions from audio; start from the automatic captions your platform already made. The caption reading and writing code comes from DidaRec (MIT License).</p>
-</footer>
+</div>
+</main>
 
 <script>
 (function(){

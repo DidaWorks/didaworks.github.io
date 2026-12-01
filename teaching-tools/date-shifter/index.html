@@ -53,7 +53,7 @@
   .summary b{color:var(--blue)}
   details{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer}
   .note{background:var(--tint);border-left:4px solid var(--blue);padding:8px 12px;font-size:.88rem;border-radius:0 4px 4px 0;margin-top:10px}
-  footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
+  .toolfoot,footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   /* ---- DidaWorks site layer (shared) ----
      Brand: Brand Standards/didaworks_brand_standards.md (Flagstaff palette). Old variable
@@ -114,8 +114,8 @@
   <p class="hint">A Word file (.docx) comes back with its formatting intact. A PDF can be read, but the result comes back as a new, plain Word file without the original layout.</p>
   <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="fileName">
     <strong>Drop a .docx or .pdf here</strong>, or press Enter to choose a file
-    <input type="file" id="file" accept=".docx,.pdf" class="sr" aria-label="Choose a .docx or .pdf file">
   </div>
+    <input type="file" id="file" tabindex="-1" accept=".docx,.pdf" class="sr" aria-label="Choose a .docx or .pdf file">
   <div class="status" id="fileName" aria-live="polite">No file chosen.</div>
 </section>
 
@@ -162,11 +162,10 @@
   <p class="hint">Calendar: every checked date becomes an all-day event on its new date, named from the text around it. Open the .ics file, or use Import in Outlook, Google Calendar or Apple Calendar. Tip: import into a new, separate calendar so you can remove the whole set in one step if you need to.</p>
   <div class="note">Always proofread the new file. Times stay as written. Term names ("Fall 2026") and wording like "the Tuesday after break" don't change, so update those yourself.</div>
 </section>
-</main>
-
-<footer>
+<div class="toolfoot">
   <p>Prototype. Recognizes dates like "September 9, 2026", "Sept. 9", "Tue 9/9", and "9/9/26". Weekday names next to a date are updated to match. All processing happens in your browser; your file is never sent anywhere. Uses <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT License) and <a href="https://mozilla.github.io/pdf.js/">PDF.js</a> (Apache License 2.0).</p>
-</footer>
+</div>
+</main>
 
 <script>
 (function(){
