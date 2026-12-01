@@ -13,7 +13,7 @@ DidaWorks code is released under the MIT License (`LICENSE`). This file lists th
 
 | Component | Version | Copyright | License | Used in |
 |---|---|---|---|---|
-| JSZip | 3.10.1 | (c) 2009–2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso | Dual MIT or GPLv3; used under MIT | Date Shifter, Nursing Exam Tools |
+| JSZip | 3.10.1 | (c) 2009–2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso | Dual MIT or GPLv3; used under MIT | Date Shifter, Nursing Exam Tools, Accessibility Check |
 | PDF.js | 3.11.174 | Mozilla Foundation and contributors | Apache License 2.0 | Date Shifter |
 
 ## Fonts (bundled in `assets/fonts/`)

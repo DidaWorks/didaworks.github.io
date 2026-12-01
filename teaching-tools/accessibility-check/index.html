@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Accessibility Check · DidaWorks</title>
+<meta name="description" content="Quick accessibility check for Word documents: headings, alt text, table headers, link text, spacing, lists, color contrast, title and language. Runs in your browser.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/brand/dw_favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<style>
+  :root{--blue:#003466;--blue-2:#0b4a85;--tint:#E3EADF;--gold:#FFD200;--ink:#1b1f24;--muted:#525a66;--line:#C9C5BA;--bg:#F5F3EC;--ok:#1d6b3a;--warn:#8a5a00;--bad:#a3271f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{background:var(--blue);color:#fff;padding:22px 24px 18px;border-bottom:5px solid var(--gold)}
+  header h1{margin:0 0 4px;font-size:1.55rem}
+  header p{margin:0;color:var(--meadow);max-width:75ch}
+  .proto{display:inline-block;background:var(--gold);color:var(--blue);font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:3px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  main{max-width:1100px;margin:22px auto;padding:0 18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+  h2{margin:0 0 4px;color:var(--blue);font-size:1.15rem}
+  .step{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:.9rem;margin-right:8px}
+  .hint{color:var(--muted);font-size:.88rem;margin:2px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+  label{display:block;font-size:.88rem;font-weight:600;margin-bottom:4px}
+  input[type=date],input[type=text],textarea,select{width:100%;padding:8px 9px;border:1px solid #857F75;border-radius:5px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+  textarea{min-height:70px}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--blue-2);outline-offset:2px}
+  .drop{border:2px dashed #857F75;border-radius:8px;padding:26px;text-align:center;background:var(--tint);cursor:pointer}
+  .drop.over{background:#E3EADF;border-color:var(--blue)}
+  .drop strong{color:var(--blue)}
+  button{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:9px 14px;font-weight:700;font-size:.9rem;cursor:pointer}
+  button.secondary{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .calbox{margin-top:16px;max-width:420px}
+  .calbox input{width:100%}
+  .status{font-size:.9rem;margin-top:10px}
+  .status.err{color:var(--bad);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{padding:7px 8px;border-bottom:1px solid #E3EADF;text-align:left;vertical-align:top}
+  thead th{background:var(--tint);color:var(--blue);font-size:.78rem;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
+  td.ctx{color:var(--muted);max-width:340px}
+  td.ctx mark{background:#fff1a8;color:var(--ink);padding:0 2px}
+  td input[type=text]{padding:5px 6px;font-size:.88rem}
+  .flag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 6px;border-radius:3px;margin:2px 4px 0 0}
+  .f-warn{background:#fff4d6;color:var(--warn)} .f-bad{background:#fbe5e3;color:var(--bad)} .f-ok{background:#e3f3e8;color:var(--ok)}
+  .tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+  .summary{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;margin:8px 0 12px}
+  .summary b{color:var(--blue)}
+  details{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer}
+  .note{background:var(--tint);border-left:4px solid var(--blue);padding:8px 12px;font-size:.88rem;border-radius:0 4px 4px 0;margin-top:10px}
+  footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  label.inline{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:0 14px 0 0}
+  h3{margin:18px 0 2px;color:var(--blue);font-size:1rem}
+  ul.rules{list-style:none;margin:6px 0 0;padding:0;max-width:640px}
+  ul.rules li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff}
+  button.mini{background:#fff;color:var(--blue);border:1px solid var(--line);padding:3px 9px;font-size:.8rem;margin-left:4px}
+  .player{margin:4px 0 12px}
+  .player video{width:100%;max-width:720px;max-height:405px;background:#1B2230;border-radius:10px}
+  td.num{color:var(--muted);width:2.5em}
+  td input.tm{width:8.2em;font-variant-numeric:tabular-nums}
+  td textarea.tx{min-height:0;width:100%;min-width:260px;resize:vertical;font-size:.92rem;overflow:hidden;line-height:1.35}
+  tr.now td{background:#FBF1CC}
+  .tablewrap{max-height:620px}
+  .issue{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0;background:#fff}
+  .issue.fix{border-left-color:var(--bad)}
+  .issue h3{margin:0 0 6px;font-size:1.02rem;color:var(--ink)}
+  .issue .count{color:var(--muted);font-weight:400}
+  .issue p{margin:4px 0;font-size:.92rem}
+  .issue ul{margin:6px 0 2px;padding-left:20px;font-size:.9rem}
+  .allgood{background:var(--tint);padding:12px 14px;border-radius:10px;font-weight:700;color:var(--blue)}
+  details.passed ul{list-style:none;padding-left:4px;font-size:.9rem}
+  /* ---- DidaWorks site layer (shared) ----
+     Brand: Brand Standards/didaworks_brand_standards.md (Flagstaff palette). Old variable
+     names kept for the tools: --blue = Ponderosa, --blue-2 = Peaks blue, --tint = Meadow,
+     --gold = Aspen gold, --ink = Dark sky, --muted = Basalt, --line = Limestone, --bg = Aspen bark. */
+  @font-face{font-family:"Roboto";src:url("/assets/fonts/Roboto-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Roboto";src:url("/assets/fonts/Roboto-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  @font-face{font-family:"Roboto Slab";src:url("/assets/fonts/RobotoSlab-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+  :root{--blue:#234A3A;--blue-2:#3D6A8A;--tint:#E3EADF;--gold:#F2CF6B;--ink:#1B2230;--muted:#4F4C47;--line:#C9C5BA;--bg:#F5F3EC;
+        --ponderosa:#234A3A;--aspen-gold:#F2CF6B;--aspen-bark:#F5F3EC;--meadow:#E3EADF;--peaks:#3D6A8A;--cinder:#9A4A2C;--basalt:#4F4C47;--limestone:#C9C5BA;--dark-sky:#1B2230;
+        --c1:#234A3A;--c2:#F2CF6B;--c3:#3D6A8A;--c4:#C9C5BA;--c5:#9A4A2C;--c6:#E3EADF;--c7:#4F4C47}
+  body{font-family:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header h1,h2,h3{font-family:"Roboto Slab","Roboto",Georgia,serif;font-weight:600}
+  a{color:var(--peaks)}
+  .skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--ponderosa);padding:8px 12px;z-index:10;font-weight:700}
+  .skip:focus{left:8px;top:8px}
+  .sitebar{background:var(--ponderosa);color:var(--aspen-bark);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 24px;font-size:.9rem;border-bottom:1px solid rgba(245,243,236,.18)}
+  .sitebar a{color:var(--aspen-bark);text-decoration:none}
+  .sitebar a:hover,.sitebar a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  .sitebar .brand{font-family:"Roboto Slab","Roboto",serif;font-weight:600;color:var(--aspen-bark);font-size:1.1rem}
+  .sitebar .brand{display:inline-flex;align-items:center;gap:8px}
+  .sitebar .brand img{height:28px;width:28px}
+  .sitebar .sep{color:var(--limestone)}
+  .sitebar .tools{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+  .sitebar a[aria-current=page]{color:var(--aspen-gold);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .sitebar a:focus-visible{outline:2px solid var(--aspen-gold);outline-offset:2px}
+  header{border-bottom:3px solid var(--gold)!important}
+  header p{color:var(--meadow)!important}
+  .proto{background:var(--gold)!important;color:var(--ponderosa)!important;border-radius:999px!important;padding:3px 10px!important}
+  section.card,.card{border-radius:14px}
+  button,.btn,button.btn,button.secondary,button.btn.secondary,button.mini{border-radius:999px}
+  .lvl button{border-radius:999px}
+  nav button{border-radius:8px 8px 0 0}
+  nav button{color:var(--meadow)}
+  :focus-visible{outline-color:var(--peaks)}
+  .sitefoot{max-width:none!important;margin:40px 0 0!important;padding:16px 24px!important;background:var(--basalt);color:var(--aspen-bark)!important;border-top:0!important;font-size:.85rem}
+  .sitefoot .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .sitefoot .brand{font-family:"Roboto Slab","Roboto",serif;font-weight:600;font-size:1rem}
+  .sitefoot a{color:var(--aspen-gold);text-decoration:underline;text-underline-offset:3px}
+  .sitefoot a:focus-visible{outline:2px solid var(--aspen-gold);outline-offset:2px}
+  .sitefoot .credit{margin-left:auto}
+  .sw{box-shadow:inset 0 0 0 1px rgba(27,34,48,.35)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="sitebar" aria-label="DidaWorks"><a class="brand" href="/"><img src="/assets/brand/dw_owl_small_bark.svg" alt="" width="28" height="28">DidaWorks</a><span class="sep" aria-hidden="true">/</span><a href="/teaching-tools/">Teaching tools</a><span class="tools"><a href="/teaching-tools/workload-estimator/">Workload estimator</a><a href="/teaching-tools/date-shifter/">Date shifter</a><a href="/teaching-tools/caption-fixer/">Caption fixer</a><a href="/teaching-tools/accessibility-check/" aria-current="page">Accessibility check</a><a href="/teaching-tools/nursing-exam-tools/">Nursing exam tools</a><a href="/teaching-tools/nursing-clinical-tools/">Nursing clinical tools</a></span></nav>
+<header>
+  <div class="proto">Prototype · free and open source</div>
+  <h1>Document Accessibility Check</h1>
+  <p>A quick check of a Word document for the problems that most often keep students using screen readers and other assistive technology out: missing headings, images without alt text, tables without header rows, vague links, and more. Each problem comes with how to fix it in Word. Your file is checked in this browser and is never uploaded.</p>
+</header>
+
+<main id="main">
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="step">1</span>Choose a Word file</h2>
+  <p class="hint">A syllabus, assignment sheet, handout or reading guide saved as .docx. For a PDF, check the Word file it came from, then save a new PDF.</p>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="fileName">
+    <strong>Drop a .docx here</strong>, or press Enter to choose a file
+    <input type="file" id="file" accept=".docx" class="sr" aria-label="Choose a .docx file">
+  </div>
+  <div class="status" id="fileName" aria-live="polite">No file chosen.</div>
+</section>
+
+<section aria-labelledby="s2" id="reportSec" hidden>
+  <h2 id="s2"><span class="step">2</span>Report</h2>
+  <div class="summary" id="summary" aria-live="polite"></div>
+  <div id="report"></div>
+  <div class="row">
+    <button type="button" class="secondary" id="copyBtn">Copy report</button>
+    <button type="button" class="secondary" id="againBtn">Check another file</button>
+    <span class="status" id="copyMsg" aria-live="polite" style="margin-top:0"></span>
+  </div>
+  <div class="note">This is a quick check, not a compliance review. It can't judge whether alt text is good, whether reading order makes sense, or whether color alone carries meaning. Run Word's own Check Accessibility (Review tab) too, and follow your campus accessibility office and tools such as Ally.</div>
+</section>
+</main>
+
+<footer>
+  <p>Prototype. Checks Word (.docx) files against common WCAG 2.1 AA issues. Reads the file with JSZip (MIT License). Nothing is sent anywhere.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+const $ = id => document.getElementById(id);
+const NS = {
+  w: "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+  wp: "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+  r: "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+  a: "http://schemas.openxmlformats.org/drawingml/2006/main",
+  adec: "http://schemas.microsoft.com/office/drawing/2017/decorative",
+  dc: "http://purl.org/dc/elements/1.1/",
+  v: "urn:schemas-microsoft-com:vml"
+};
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function kids(el, ns, name){ return el ? Array.from(el.childNodes).filter(n => n.namespaceURI === ns && n.localName === name) : []; }
+function kid(el, ns, name){ return kids(el, ns, name)[0] || null; }
+function all(el, ns, name){ return el ? Array.from(el.getElementsByTagNameNS(ns, name)) : []; }
+function wv(el){ return el ? el.getAttributeNS(NS.w, "val") || el.getAttribute("w:val") : null; }
+function onOff(el){ if(!el) return false; const v = wv(el); return v === null || !/^(0|false|off)$/i.test(v); }
+function parseXml(s){ const d = new DOMParser().parseFromString(s, "application/xml"); if(d.getElementsByTagName("parsererror").length) throw new Error("bad xml"); return d; }
+
+// ---------- checks: definitions ----------
+const CHECKS = [
+  {id:"title", level:"fix", name:"Document title", why:"Screen readers and browsers announce the title when the file opens, so people know what they're in.", how:"File › Info › Properties: type a Title (on a Mac, File › Properties › Summary)."},
+  {id:"lang", level:"check", name:"Document language", why:"The language tells screen readers which voice and pronunciation to use.", how:"Review › Language › Set Proofing Language, choose the language, and tick Default if offered."},
+  {id:"noHeadings", level:"fix", name:"No headings", why:"Screen reader users jump between headings to find their way, the way sighted readers skim. Without heading styles, the document is one long block to them.", how:"Select each section title and pick Heading 1, 2 or 3 in the Styles gallery on the Home tab."},
+  {id:"skip", level:"check", name:"Skipped heading levels", why:"Going from Heading 1 straight to Heading 3 makes the outline look like something is missing.", how:"Change the heading to the next level down (for example Heading 2 instead of Heading 3)."},
+  {id:"fake", level:"check", name:"Looks like a heading, but isn't one", why:"Bold or large text looks like a heading but screen readers can't find it as one.", how:"Select the line and apply a Heading style instead of bold or a bigger font. You can change how Heading styles look so they match."},
+  {id:"alt", level:"fix", name:"Images without alt text", why:"Without alt text, a screen reader says only \"image\" or reads the file name.", how:"Right-click the image › View Alt Text (or Edit Alt Text). Describe what it shows and why it's there, or tick Mark as decorative if it adds nothing."},
+  {id:"tblHeader", level:"fix", name:"Tables without a header row", why:"A marked header row lets screen readers announce the column name with each cell.", how:"Click in the table's first row, then Table Layout › Repeat Header Rows. Also tick Header Row on the Table Design tab."},
+  {id:"merged", level:"check", name:"Tables with merged or split cells", why:"Merged cells make tables hard to follow with a screen reader, because cells no longer line up with their headers.", how:"Where you can, unmerge (Table Layout › Split Cells) and keep one piece of information per cell, or break a complex table into simpler ones."},
+  {id:"vague", level:"fix", name:"Links that don't say where they go", why:"Screen reader users often pull up a list of links. A list of \"click here\" tells them nothing.", how:"Right-click the link › Edit Hyperlink, and change Text to display to the name of the page or file (\"Course schedule\" instead of \"click here\")."},
+  {id:"bareUrl", level:"check", name:"Web addresses used as link text", why:"A screen reader reads a long web address out letter by letter.", how:"Right-click the link › Edit Hyperlink, and change Text to display to a short description. Keep a printed address only if students need it on paper."},
+  {id:"empty", level:"check", name:"Empty lines used for spacing", why:"A screen reader announces each empty line as \"blank\", which is tiring and confusing.", how:"Delete the empty lines and use spacing before or after paragraphs (Layout › Spacing), or a page break (Ctrl+Enter, or Cmd+Enter on a Mac)."},
+  {id:"manualList", level:"check", name:"Lists typed by hand", why:"Dashes or typed numbers don't tell a screen reader that this is a list or how many items it has.", how:"Select the lines and use the Bullets or Numbering button on the Home tab."},
+  {id:"contrast", level:"fix", name:"Text color with low contrast", why:"Light or low-contrast text is hard to read for many people, especially on a projector or a phone. WCAG asks for at least 4.5:1 (3:1 for large text).", how:"Select the text and pick a darker color (Home › Font Color), or Automatic."}
+];
+
+// ---------- helpers ----------
+function hexLum(hex){
+  const c = [0,2,4].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+}
+function contrast(a, b){ const A = hexLum(a), B = hexLum(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); }
+function paraText(p){
+  let t = "";
+  all(p, NS.w, "t").forEach(n => t += n.textContent);
+  return t;
+}
+function snippet(t, n){ t = t.replace(/\s+/g, " ").trim(); n = n || 70; return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+function hasDrawing(p){ return all(p, NS.w, "drawing").length || all(p, NS.w, "pict").length || all(p, NS.w, "object").length; }
+function inTable(n){ for(let x = n.parentNode; x; x = x.parentNode) if(x.namespaceURI === NS.w && x.localName === "tbl") return true; return false; }
+
+// ---------- main analysis ----------
+async function analyze(file){
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const docXml = zip.file("word/document.xml");
+  if(!docXml) throw new Error("This doesn't look like a Word document.");
+  const doc = parseXml(await docXml.async("string"));
+  const stylesF = zip.file("word/styles.xml"), styles = stylesF ? parseXml(await stylesF.async("string")) : null;
+  const coreF = zip.file("docProps/core.xml"), core = coreF ? parseXml(await coreF.async("string")) : null;
+  const relsF = zip.file("word/_rels/document.xml.rels"), rels = relsF ? parseXml(await relsF.async("string")) : null;
+  const R = {}; CHECKS.forEach(c => R[c.id] = []);
+
+  // styles: heading levels, bold/size, list styles
+  const styleInfo = {};
+  if(styles){
+    all(styles, NS.w, "style").forEach(s => {
+      const id = s.getAttributeNS(NS.w, "styleId") || s.getAttribute("w:styleId");
+      const name = (wv(kid(s, NS.w, "name")) || "").toLowerCase();
+      const ppr = kid(s, NS.w, "pPr"), rpr = kid(s, NS.w, "rPr");
+      let level = null;
+      const m = /^heading\s*(\d)$/.exec(name);
+      if(m) level = +m[1];
+      const ol = ppr && kid(ppr, NS.w, "outlineLvl");
+      if(level === null && ol && +wv(ol) < 9) level = +wv(ol) + 1;
+      styleInfo[id] = {name, level, list: /list/.test(name) || !!(ppr && kid(ppr, NS.w, "numPr"))};
+    });
+  }
+  // title + language
+  const title = core ? (all(core, NS.dc, "title")[0] || {}).textContent : "";
+  if(!title || !title.trim()) R.title.push("The file has no title in its properties.");
+  let lang = null;
+  if(styles){ const dd = all(styles, NS.w, "docDefaults")[0]; const l = dd && all(dd, NS.w, "lang")[0]; lang = l ? (l.getAttributeNS(NS.w, "val") || l.getAttribute("w:val")) : null; }
+  if(!lang){ const l = all(doc, NS.w, "lang")[0]; lang = l ? (l.getAttributeNS(NS.w, "val") || l.getAttribute("w:val")) : null; }
+  if(!lang) R.lang.push("No document language is set.");
+
+  // paragraphs (body)
+  const body = all(doc, NS.w, "body")[0];
+  const paras = all(body, NS.w, "p");
+  let headingCount = 0, prevLevel = 0, emptyRun = [], listRun = [];
+  const flushEmpty = () => { if(emptyRun.length >= 2) R.empty.push(`${emptyRun.length} empty lines in a row, after "${snippet(emptyRun.prevText || "(start of document)", 50)}"`); emptyRun = []; };
+  const flushList = () => { if(listRun.length >= 2) R.manualList.push(`${listRun.length} lines starting "${snippet(listRun[0], 50)}"`); listRun = []; };
+  let lastText = "";
+  paras.forEach(p => {
+    const ppr = kid(p, NS.w, "pPr");
+    const sid = ppr ? wv(kid(ppr, NS.w, "pStyle")) : null;
+    const si = sid && styleInfo[sid] || {};
+    let level = si.level || null;
+    const pol = ppr && kid(ppr, NS.w, "outlineLvl");
+    if(!level && pol && +wv(pol) < 9) level = +wv(pol) + 1;
+    const text = paraText(p);
+    const tbl = inTable(p);
+    const isList = !!(ppr && kid(ppr, NS.w, "numPr")) || si.list;
+    // empty lines (outside tables)
+    if(!tbl){
+      if(!text.trim() && !hasDrawing(p) && !all(p, NS.w, "br").some(b => (b.getAttributeNS(NS.w, "type") || b.getAttribute("w:type")) === "page")){
+        if(!emptyRun.length) emptyRun.prevText = lastText;
+        emptyRun.push(p);
+      } else flushEmpty();
+    }
+    if(!text.trim()) return;
+    lastText = text;
+    if(level){
+      headingCount++;
+      if(prevLevel && level > prevLevel + 1) R.skip.push(`Heading ${prevLevel} → Heading ${level}: "${snippet(text)}"`);
+      prevLevel = level;
+      flushList();
+      return;
+    }
+    // manual lists
+    if(!tbl && !isList && /^\s*(?:[-–•*▪◦●o]\s+|\(?\d{1,2}[.)]\s+|\(?[a-hA-H][.)]\s+)/.test(text)) listRun.push(text); else flushList();
+    // fake headings
+    if(!tbl && !isList && text.trim().length >= 3 && text.trim().length <= 80 && !/[.:;,]$/.test(text.trim())){
+      const runs = all(p, NS.w, "r").filter(r => all(r, NS.w, "t").some(t => t.textContent.trim()));
+      const rprOf = r => kid(r, NS.w, "rPr");
+      const allBold = runs.length && runs.every(r => onOff(rprOf(r) && kid(rprOf(r), NS.w, "b")));
+      const big = runs.length && runs.every(r => { const sz = rprOf(r) && kid(rprOf(r), NS.w, "sz"); return sz && +wv(sz) >= 28; });
+      if(allBold || big) R.fake.push(`"${snippet(text)}"`);
+    }
+  });
+  flushEmpty(); flushList();
+  if(!headingCount && paras.filter(p => paraText(p).trim()).length > 5) R.noHeadings.push("No text uses a Heading style.");
+
+  // images
+  let imgN = 0;
+  all(body, NS.wp, "docPr").forEach(dp => {
+    imgN++;
+    const descr = (dp.getAttribute("descr") || "").trim(), ttl = (dp.getAttribute("title") || "").trim();
+    const deco = all(dp, NS.adec, "decorative").some(d => /^(1|true)$/i.test(d.getAttribute("val") || ""));
+    if(!descr && !ttl && !deco){
+      let p = dp; while(p && !(p.namespaceURI === NS.w && p.localName === "p")) p = p.parentNode;
+      const near = p ? snippet(paraText(p), 50) : "";
+      R.alt.push(`Image ${imgN} of the document` + (near ? ` (in the line "${near}")` : ""));
+    }
+  });
+  all(body, NS.v, "shape").forEach(sh => { if(all(sh, NS.v, "imagedata").length && !(sh.getAttribute("alt") || "").trim()){ imgN++; R.alt.push(`Image ${imgN} (older Word image format)`); } });
+
+  // tables
+  all(body, NS.w, "tbl").forEach((t, i) => {
+    if(inTable(t)) return;
+    const rows = kids(t, NS.w, "tr");
+    const first = rows[0], firstText = first ? snippet(kids(first, NS.w, "tc").map(c => paraText(c).trim()).filter(Boolean).join(" · "), 40) : "";
+    const label = `Table ${i+1}` + (firstText ? ` (starts "${firstText}")` : "");
+    if(rows.length >= 2){
+      const trPr = first && kid(first, NS.w, "trPr");
+      if(!(trPr && onOff(kid(trPr, NS.w, "tblHeader")))) R.tblHeader.push(label);
+    }
+    const merged = all(t, NS.w, "gridSpan").some(g => +wv(g) > 1) || all(t, NS.w, "vMerge").length > 0;
+    if(merged) R.merged.push(label);
+  });
+
+  // links
+  const relTarget = {};
+  if(rels) Array.from(rels.getElementsByTagName("Relationship")).forEach(r => relTarget[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const VAGUE = /^(click here|click|here|link|this link|read more|more|learn more|this|go|see here|website|this page|download)\.?$/i;
+  all(body, NS.w, "hyperlink").forEach(h => {
+    const text = paraText(h).trim(); if(!text) return;
+    const target = relTarget[h.getAttributeNS(NS.r, "id") || h.getAttribute("r:id")] || "";
+    if(VAGUE.test(text)) R.vague.push(`"${text}"` + (target ? ` → ${snippet(target, 50)}` : ""));
+    else if(/^(https?:\/\/|www\.)\S+$/i.test(text) && text.length > 30) R.bareUrl.push(snippet(text, 60));
+  });
+
+  // color contrast
+  const seenC = new Set();
+  all(body, NS.w, "r").forEach(r => {
+    const rpr = kid(r, NS.w, "rPr"); if(!rpr) return;
+    const col = wv(kid(rpr, NS.w, "color")); if(!col || !/^[0-9A-Fa-f]{6}$/.test(col)) return;
+    const text = all(r, NS.w, "t").map(t => t.textContent).join(""); if(!text.trim()) return;
+    let bg = "FFFFFF";
+    const shd = kid(rpr, NS.w, "shd"); const hl = wv(kid(rpr, NS.w, "highlight"));
+    const fill = shd && (shd.getAttributeNS(NS.w, "fill") || shd.getAttribute("w:fill"));
+    if(fill && /^[0-9A-Fa-f]{6}$/.test(fill)) bg = fill;
+    else {
+      for(let x = r.parentNode; x; x = x.parentNode){
+        if(x.namespaceURI === NS.w && (x.localName === "p" || x.localName === "tc")){
+          const pr = kid(x, NS.w, x.localName === "p" ? "pPr" : "tcPr"); const s2 = pr && kid(pr, NS.w, "shd");
+          const f2 = s2 && (s2.getAttributeNS(NS.w, "fill") || s2.getAttribute("w:fill"));
+          if(f2 && /^[0-9A-Fa-f]{6}$/.test(f2)){ bg = f2; break; }
+        }
+      }
+    }
+    if(hl && hl !== "none") return; // highlighted text: Word highlight colors vary; skip rather than guess
+    const sz = kid(rpr, NS.w, "sz"); const pt = sz ? +wv(sz) / 2 : 11;
+    const bold = onOff(kid(rpr, NS.w, "b"));
+    const need = (pt >= 18 || (bold && pt >= 14)) ? 3 : 4.5;
+    const ratio = contrast(col, bg);
+    if(ratio < need){
+      const key = col + bg;
+      if(seenC.has(key + snippet(text, 20))) return; seenC.add(key + snippet(text, 20));
+      R.contrast.push(`"${snippet(text, 50)}": #${col.toUpperCase()} on #${bg.toUpperCase()} is ${ratio.toFixed(1)}:1 (needs ${need}:1)`);
+    }
+  });
+  return {R, paraCount: paras.length, title: title || ""};
+}
+
+// ---------- report ----------
+let lastReport = "";
+function render(name, res){
+  const {R} = res;
+  const fixes = CHECKS.filter(c => c.level === "fix" && R[c.id].length), checks = CHECKS.filter(c => c.level === "check" && R[c.id].length);
+  const passed = CHECKS.filter(c => !R[c.id].length);
+  const nIssues = (arr) => arr.reduce((n, c) => n + R[c.id].length, 0);
+  $("summary").innerHTML = `<span><b>${esc(name)}</b></span><span><b>${nIssues(fixes)}</b> to fix</span><span><b>${nIssues(checks)}</b> to check</span><span><b>${passed.length}</b> of ${CHECKS.length} checks passed</span>`;
+  const block = (c) => {
+    const items = R[c.id], shown = items.slice(0, 25);
+    return `<div class="issue ${c.level}">
+      <h3><span class="flag ${c.level === "fix" ? "f-bad" : "f-warn"}">${c.level === "fix" ? "Fix" : "Check"}</span> ${esc(c.name)} <span class="count">(${items.length})</span></h3>
+      <p><b>Why it matters:</b> ${esc(c.why)}</p>
+      <p><b>How to fix it in Word:</b> ${esc(c.how)}</p>
+      <ul>${shown.map(x => `<li>${esc(x)}</li>`).join("")}${items.length > shown.length ? `<li class="hint">…and ${items.length - shown.length} more</li>` : ""}</ul>
+    </div>`;
+  };
+  $("report").innerHTML = (fixes.length || checks.length ? "" : `<p class="allgood">No problems found by this quick check. Nice work.</p>`)
+    + fixes.map(block).join("") + checks.map(block).join("")
+    + (passed.length ? `<details class="passed"><summary>Passed (${passed.length})</summary><ul>${passed.map(c => `<li>✓ ${esc(c.name)}</li>`).join("")}</ul></details>` : "");
+  const lines = [`Accessibility check: ${name}`, `${nIssues(fixes)} to fix, ${nIssues(checks)} to check, ${passed.length} of ${CHECKS.length} checks passed`, ""];
+  fixes.concat(checks).forEach(c => { lines.push(`[${c.level === "fix" ? "Fix" : "Check"}] ${c.name} (${R[c.id].length})`, `  How to fix: ${c.how}`); R[c.id].forEach(x => lines.push("  - " + x)); lines.push(""); });
+  lines.push("Quick check from DidaWorks (didaworks.org). Not a compliance review; also run Word's Check Accessibility.");
+  lastReport = lines.join("\n");
+  $("reportSec").hidden = false;
+}
+
+// ---------- file picking ----------
+async function pick(file){
+  if(!file) return;
+  const msg = $("fileName"); msg.className = "status";
+  if(!/\.docx$/i.test(file.name)){ msg.className = "status err"; msg.textContent = file.name + " isn't a .docx file. In Word, use File › Save As › Word Document (.docx)."; return; }
+  msg.textContent = "Checking " + file.name + "…";
+  try{
+    const res = await analyze(file);
+    msg.textContent = `Checked ${file.name}.`;
+    render(file.name, res);
+    $("s2").scrollIntoView({behavior: "smooth", block: "start"});
+  }catch(err){ msg.className = "status err"; msg.textContent = "Couldn't read that file: " + (err.message || err); }
+}
+const dropEl = $("drop");
+dropEl.addEventListener("click", () => $("file").click());
+dropEl.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("file").click(); } });
+dropEl.addEventListener("dragover", e => { e.preventDefault(); dropEl.classList.add("over"); });
+dropEl.addEventListener("dragleave", () => dropEl.classList.remove("over"));
+dropEl.addEventListener("drop", e => { e.preventDefault(); dropEl.classList.remove("over"); pick(e.dataTransfer.files[0]); });
+$("file").addEventListener("change", e => { pick(e.target.files[0]); e.target.value = ""; });
+$("againBtn").addEventListener("click", () => { $("file").click(); });
+$("copyBtn").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText(lastReport); $("copyMsg").textContent = "Report copied."; }
+  catch(e){ $("copyMsg").textContent = "Copy was blocked by the browser."; }
+});
+window.__ac = {analyze, CHECKS};
+
+})();
+</script>
+<footer class="sitefoot"><div class="in"><span class="brand">DidaWorks</span><span>Free and open source: <a href="/licenses/#mit">MIT License</a>, except where a page says otherwise.</span><a href="/licenses/">Licenses and attributions</a><a href="/licenses/#privacy">Privacy</a><a href="https://github.com/DidaWorks/commons/discussions">Suggest a feature in DidaCommons</a><a href="https://github.com/DidaWorks/didaworks.github.io">Source on GitHub</a><span class="credit">Made by Blue Brazelton</span></div></footer>
+<script data-goatcounter="https://didaworks.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
