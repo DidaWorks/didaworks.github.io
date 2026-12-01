@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caption Fixer · DidaWorks</title>
+<meta name="description" content="Fix automatic captions in your browser: find and replace across every line, a reusable word list, flags for long or fast lines, and .vtt/.srt export.">
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/brand/dw_favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<style>
+  :root{--blue:#003466;--blue-2:#0b4a85;--tint:#E3EADF;--gold:#FFD200;--ink:#1b1f24;--muted:#525a66;--line:#C9C5BA;--bg:#F5F3EC;--ok:#1d6b3a;--warn:#8a5a00;--bad:#a3271f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{background:var(--blue);color:#fff;padding:22px 24px 18px;border-bottom:5px solid var(--gold)}
+  header h1{margin:0 0 4px;font-size:1.55rem}
+  header p{margin:0;color:var(--meadow);max-width:75ch}
+  .proto{display:inline-block;background:var(--gold);color:var(--blue);font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:3px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  main{max-width:1100px;margin:22px auto;padding:0 18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+  h2{margin:0 0 4px;color:var(--blue);font-size:1.15rem}
+  .step{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:.9rem;margin-right:8px}
+  .hint{color:var(--muted);font-size:.88rem;margin:2px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+  label{display:block;font-size:.88rem;font-weight:600;margin-bottom:4px}
+  input[type=date],input[type=text],textarea,select{width:100%;padding:8px 9px;border:1px solid #857F75;border-radius:5px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+  textarea{min-height:70px}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--blue-2);outline-offset:2px}
+  .drop{border:2px dashed #857F75;border-radius:8px;padding:26px;text-align:center;background:var(--tint);cursor:pointer}
+  .drop.over{background:#E3EADF;border-color:var(--blue)}
+  .drop strong{color:var(--blue)}
+  button{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:9px 14px;font-weight:700;font-size:.9rem;cursor:pointer}
+  button.secondary{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .calbox{margin-top:16px;max-width:420px}
+  .calbox input{width:100%}
+  .status{font-size:.9rem;margin-top:10px}
+  .status.err{color:var(--bad);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{padding:7px 8px;border-bottom:1px solid #E3EADF;text-align:left;vertical-align:top}
+  thead th{background:var(--tint);color:var(--blue);font-size:.78rem;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
+  td.ctx{color:var(--muted);max-width:340px}
+  td.ctx mark{background:#fff1a8;color:var(--ink);padding:0 2px}
+  td input[type=text]{padding:5px 6px;font-size:.88rem}
+  .flag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 6px;border-radius:3px;margin:2px 4px 0 0}
+  .f-warn{background:#fff4d6;color:var(--warn)} .f-bad{background:#fbe5e3;color:var(--bad)} .f-ok{background:#e3f3e8;color:var(--ok)}
+  .tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+  .summary{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;margin:8px 0 12px}
+  .summary b{color:var(--blue)}
+  details{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer}
+  .note{background:var(--tint);border-left:4px solid var(--blue);padding:8px 12px;font-size:.88rem;border-radius:0 4px 4px 0;margin-top:10px}
+  footer{max-width:1100px;margin:0 auto 30px;padding:0 18px;font-size:.8rem;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  label.inline{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:0 14px 0 0}
+  h3{margin:18px 0 2px;color:var(--blue);font-size:1rem}
+  ul.rules{list-style:none;margin:6px 0 0;padding:0;max-width:640px}
+  ul.rules li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff}
+  button.mini{background:#fff;color:var(--blue);border:1px solid var(--line);padding:3px 9px;font-size:.8rem;margin-left:4px}
+  .player{margin:4px 0 12px}
+  .player video{width:100%;max-width:720px;max-height:405px;background:#1B2230;border-radius:10px}
+  td.num{color:var(--muted);width:2.5em}
+  td input.tm{width:8.2em;font-variant-numeric:tabular-nums}
+  td textarea.tx{min-height:0;width:100%;min-width:260px;resize:vertical;font-size:.92rem;overflow:hidden;line-height:1.35}
+  tr.now td{background:#FBF1CC}
+  .tablewrap{max-height:620px}
+  /* ---- DidaWorks site layer (shared) ----
+     Brand: Brand Standards/didaworks_brand_standards.md (Flagstaff palette). Old variable
+     names kept for the tools: --blue = Ponderosa, --blue-2 = Peaks blue, --tint = Meadow,
+     --gold = Aspen gold, --ink = Dark sky, --muted = Basalt, --line = Limestone, --bg = Aspen bark. */
+  @font-face{font-family:"Roboto";src:url("/assets/fonts/Roboto-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Roboto";src:url("/assets/fonts/Roboto-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  @font-face{font-family:"Roboto Slab";src:url("/assets/fonts/RobotoSlab-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+  :root{--blue:#234A3A;--blue-2:#3D6A8A;--tint:#E3EADF;--gold:#F2CF6B;--ink:#1B2230;--muted:#4F4C47;--line:#C9C5BA;--bg:#F5F3EC;
+        --ponderosa:#234A3A;--aspen-gold:#F2CF6B;--aspen-bark:#F5F3EC;--meadow:#E3EADF;--peaks:#3D6A8A;--cinder:#9A4A2C;--basalt:#4F4C47;--limestone:#C9C5BA;--dark-sky:#1B2230;
+        --c1:#234A3A;--c2:#F2CF6B;--c3:#3D6A8A;--c4:#C9C5BA;--c5:#9A4A2C;--c6:#E3EADF;--c7:#4F4C47}
+  body{font-family:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header h1,h2,h3{font-family:"Roboto Slab","Roboto",Georgia,serif;font-weight:600}
+  a{color:var(--peaks)}
+  .skip{position:absolute;left:-9999px;top:0;background:#fff;color:var(--ponderosa);padding:8px 12px;z-index:10;font-weight:700}
+  .skip:focus{left:8px;top:8px}
+  .sitebar{background:var(--ponderosa);color:var(--aspen-bark);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 24px;font-size:.9rem;border-bottom:1px solid rgba(245,243,236,.18)}
+  .sitebar a{color:var(--aspen-bark);text-decoration:none}
+  .sitebar a:hover,.sitebar a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  .sitebar .brand{font-family:"Roboto Slab","Roboto",serif;font-weight:600;color:var(--aspen-bark);font-size:1.1rem}
+  .sitebar .brand{display:inline-flex;align-items:center;gap:8px}
+  .sitebar .brand img{height:28px;width:28px}
+  .sitebar .sep{color:var(--limestone)}
+  .sitebar .tools{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+  .sitebar a[aria-current=page]{color:var(--aspen-gold);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .sitebar a:focus-visible{outline:2px solid var(--aspen-gold);outline-offset:2px}
+  header{border-bottom:3px solid var(--gold)!important}
+  header p{color:var(--meadow)!important}
+  .proto{background:var(--gold)!important;color:var(--ponderosa)!important;border-radius:999px!important;padding:3px 10px!important}
+  section.card,.card{border-radius:14px}
+  button,.btn,button.btn,button.secondary,button.btn.secondary,button.mini{border-radius:999px}
+  .lvl button{border-radius:999px}
+  nav button{border-radius:8px 8px 0 0}
+  nav button{color:var(--meadow)}
+  :focus-visible{outline-color:var(--peaks)}
+  .sitefoot{max-width:none!important;margin:40px 0 0!important;padding:16px 24px!important;background:var(--basalt);color:var(--aspen-bark)!important;border-top:0!important;font-size:.85rem}
+  .sitefoot .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .sitefoot .brand{font-family:"Roboto Slab","Roboto",serif;font-weight:600;font-size:1rem}
+  .sitefoot a{color:var(--aspen-gold);text-decoration:underline;text-underline-offset:3px}
+  .sitefoot a:focus-visible{outline:2px solid var(--aspen-gold);outline-offset:2px}
+  .sitefoot .credit{margin-left:auto}
+  .sw{box-shadow:inset 0 0 0 1px rgba(27,34,48,.35)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav class="sitebar" aria-label="DidaWorks"><a class="brand" href="/"><img src="/assets/brand/dw_owl_small_bark.svg" alt="" width="28" height="28">DidaWorks</a><span class="sep" aria-hidden="true">/</span><a href="/teaching-tools/">Teaching tools</a><span class="tools"><a href="/teaching-tools/workload-estimator/">Workload estimator</a><a href="/teaching-tools/date-shifter/">Date shifter</a><a href="/teaching-tools/caption-fixer/" aria-current="page">Caption fixer</a><a href="/teaching-tools/nursing-exam-tools/">Nursing exam tools</a><a href="/teaching-tools/nursing-clinical-tools/">Nursing clinical tools</a></span></nav>
+<header>
+  <div class="proto">Prototype · free and open source</div>
+  <h1>Caption Fixer</h1>
+  <p>Clean up the automatic captions from Kaltura, Panopto, YouTube, Zoom or Canvas Studio. Fix every misheard word at once, catch lines that are too long or too fast, and save a corrected .vtt or .srt file. Your files stay in this browser and are never uploaded.</p>
+</header>
+
+<main id="main">
+<div class="note" id="draftBanner" hidden>
+  <span id="draftText"></span>
+  <span class="row" style="margin-top:8px"><button type="button" id="draftContinue">Continue</button><button type="button" class="secondary" id="draftDiscard">Start fresh</button></span>
+</div>
+
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="step">1</span>Open your captions</h2>
+  <p class="hint">Download the caption file from your video platform first (usually under Captions or Subtitles, as .vtt or .srt). Adding the video is optional, but it lets you hear each line as you fix it.</p>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="capName">
+    <strong>Drop a .vtt or .srt file here</strong>, or press Enter to choose one
+    <input type="file" id="capFile" accept=".vtt,.srt,text/vtt" class="sr" aria-label="Choose a .vtt or .srt caption file">
+  </div>
+  <div class="status" id="capName" aria-live="polite">No caption file yet.</div>
+  <div class="row">
+    <button type="button" class="secondary" id="vidBtn">Add the video (optional)</button>
+    <input type="file" id="vidFile" accept="video/*" class="sr" aria-label="Choose the video file">
+    <span class="status" id="vidName" style="margin-top:0">No video.</span>
+  </div>
+</section>
+
+<section aria-labelledby="s2" id="fixSec" hidden>
+  <h2 id="s2"><span class="step">2</span>Fix the words</h2>
+  <p class="hint">Automatic captions get the same words wrong over and over: names, course terms, jargon. Fix each one everywhere at once.</p>
+  <div class="grid">
+    <div><label for="findText">Find</label><input type="text" id="findText" autocomplete="off" placeholder="a sink"></div>
+    <div><label for="replText">Replace with</label><input type="text" id="replText" autocomplete="off" placeholder="async"></div>
+  </div>
+  <div class="row">
+    <label class="inline"><input type="checkbox" id="optCase"> Match case</label>
+    <label class="inline"><input type="checkbox" id="optWord" checked> Whole words only</label>
+  </div>
+  <div class="row">
+    <button type="button" id="replAll">Replace all</button>
+    <button type="button" class="secondary" id="addRule">Save to my word list</button>
+    <button type="button" class="secondary" id="undoBtn" disabled>Undo last change</button>
+    <span class="status" id="findMsg" aria-live="polite" style="margin-top:0"></span>
+  </div>
+
+  <h3>My word list</h3>
+  <p class="hint">Your regular fixes, kept in this browser so you can apply them to every new caption file in one click.</p>
+  <ul class="rules" id="rules"></ul>
+  <div class="row">
+    <button type="button" id="applyRules">Apply my word list</button>
+    <button type="button" class="secondary" id="exportRules">Export list</button>
+    <button type="button" class="secondary" id="importRulesBtn">Import list</button>
+    <input type="file" id="importRules" accept=".txt,text/plain" class="sr" aria-label="Choose a word list file">
+    <span class="status" id="rulesMsg" aria-live="polite" style="margin-top:0"></span>
+  </div>
+</section>
+
+<section aria-labelledby="s3" id="checkSec" hidden>
+  <h2 id="s3"><span class="step">3</span>Check every line</h2>
+  <div class="player" id="playerWrap" hidden>
+    <video id="video" controls preload="metadata"><track id="track" kind="captions" label="Edited captions" srclang="en" default></video>
+  </div>
+  <div class="summary" id="probSummary"></div>
+  <div class="row" style="margin-top:0">
+    <label class="inline"><input type="checkbox" id="onlyFlagged"> Show only lines with a flag</label>
+    <button type="button" class="secondary" id="addCue">Add a line</button>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th scope="col">#</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Caption</th><th scope="col">Flags</th><th scope="col"><span class="sr">Delete</span></th></tr></thead>
+      <tbody id="cues"></tbody>
+    </table>
+  </div>
+  <p class="hint" style="margin-top:8px">Flags are guides, not rules: a line over 42 characters, more than 2 lines on screen, faster than 20 characters a second, overlapping the line before, empty, or shown for under 0.7 seconds. With the video added, ▶ plays a line.</p>
+</section>
+
+<section aria-labelledby="s4" id="saveSec" hidden>
+  <h2 id="s4"><span class="step">4</span>Save and upload</h2>
+  <div class="row">
+    <button type="button" id="saveVtt">Save as .vtt</button>
+    <button type="button" class="secondary" id="saveSrt">Save as .srt</button>
+    <span class="status" id="saveMsg" aria-live="polite" style="margin-top:0"></span>
+  </div>
+  <div class="note">Upload the saved file back where the video lives, usually as a replacement or new caption file in the video's caption or subtitle settings (Kaltura, Panopto, YouTube Studio, Canvas Studio). Use .vtt unless the platform asks for .srt. Your edits are also kept in this browser until you start a new file.</div>
+</section>
+</main>
+
+<footer>
+  <p>Prototype. Reads WebVTT (.vtt) and SubRip (.srt). It doesn't make captions from audio; start from the automatic captions your platform already made. The caption reading and writing code comes from DidaRec (MIT License).</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+// Caption reading and writing: from DidaRec (github.com/DidaWorks/didarec), MIT License.
+
+// ============================================================
+// Caption logic (v1.17)
+// ============================================================
+// Foundation layer for the caption editor (ADA Title II): pure parsing,
+// formatting, and serialization for WebVTT and SRT. No DOM, no state, no
+// side effects — the editor UI that calls into this lands in v1.18. One bad
+// cue must never abort a file: malformed blocks are counted in `skipped`
+// and parsing continues.
+
+// Parse a single VTT/SRT timestamp into float seconds, or null if it isn't
+// one. Accepts HH:MM:SS.mmm, H+:MM:SS.mmm (any number of hour digits, so VTT's
+// large hour counts AND hand-authored SRT's unpadded single-digit hours like
+// "1:23:45,678" both work), MM:SS.mmm (VTT's hours-optional form), and either
+// '.' or ',' as the decimal separator (SRT uses comma; some tools mix them).
+// The hour group's greediness is resolved by backtracking: for a one-colon
+// string like "01:02.500" the hour branch can't complete (no second colon
+// left to satisfy MM:SS), so the engine backs off to the hours-absent
+// MM:SS.mmm interpretation instead.
+function parseCaptionTimestamp(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(?:(\d+):)?([0-5]?\d):([0-5]?\d)[.,](\d{1,3})$/.exec(str.trim());
+  if (!m) return null;
+  const hours = m[1] ? parseInt(m[1], 10) : 0;
+  const minutes = parseInt(m[2], 10);
+  const seconds = parseInt(m[3], 10);
+  const ms = parseInt(m[4].padEnd(3, '0'), 10);
+  return hours * 3600 + minutes * 60 + seconds + ms / 1000;
+}
+
+// Format float seconds back into HH:MM:SS<sep>mmm. Hours are always shown
+// (2-digit minimum, more digits past 99h59m59s), sep is '.' for VTT or ','
+// for SRT, negatives clamp to 0. Rounds to the nearest millisecond via a
+// single integer totalMs — computing hh/mm/ss/ms independently off the raw
+// float causes carry bugs (e.g. 1.9995s naively formats as 00:00:01.1000
+// instead of rolling over to 00:00:02.000).
+function formatCaptionTimestamp(seconds, sep) {
+  sep = sep === ',' ? ',' : '.';
+  let s = Number(seconds);
+  if (!isFinite(s) || s < 0) s = 0;
+  const totalMs = Math.round(s * 1000);
+  const ms = totalMs % 1000;
+  const totalSec = Math.floor(totalMs / 1000);
+  const secs = totalSec % 60;
+  const totalMin = Math.floor(totalSec / 60);
+  const mins = totalMin % 60;
+  const hours = Math.floor(totalMin / 60);
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}${sep}${String(ms).padStart(3, '0')}`;
+}
+
+// Parse a VTT/SRT cue timing line ("<ts> --> <ts>[ settings...]") into
+// { start, end, settings }, or null if the arrow, either timestamp, or the
+// overall shape is invalid. The wrong arrow ("->") never matches '-->' and
+// naturally falls through to null. Settings (VTT cue-settings tail) are
+// returned verbatim; SRT callers ignore them.
+function parseCueTimingLine(line) {
+  const parts = line.split('-->');
+  if (parts.length !== 2) return null;
+  const left = parts[0].trim();
+  const rightRaw = parts[1].trim();
+  const m = /^(\S+)(?:\s+(.*))?$/.exec(rightRaw);
+  if (!m) return null;
+  const start = parseCaptionTimestamp(left);
+  const end = parseCaptionTimestamp(m[1]);
+  if (start === null || end === null) return null;
+  return { start, end, settings: m[2] || '' };
+}
+
+// Parse WebVTT text into { cues, prologue, skipped }. Cues:
+// { id, start, end, text, settings } — settings is the cue-settings tail
+// verbatim (prior-art parsers we surveyed, laubonghaudoi/subtitle-editor and
+// plussub/srt-vtt-parser, both discard it; we round-trip it instead).
+// prologue captures any NOTE/STYLE/REGION blocks that appear before the
+// first cue, verbatim, for lossless round-trip; the same block types
+// between cues are silently dropped (acceptable — they don't affect
+// playback). skipped counts cue blocks that couldn't be parsed (wrong
+// arrow, bad timestamp, end<=start, missing timing line, or no text) —
+// one bad cue never aborts the rest of the file.
+function parseVTT(text) {
+  const cues = [];
+  let skipped = 0;
+  const prologueParts = [];
+  if (typeof text !== 'string') return { cues, prologue: '', skipped };
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  // Split on blank-ish separator lines, not just a bare "\n\n" -- real-world files
+  // (especially Windows-authored SRT/VTT) sometimes leave a stray space or tab on
+  // an otherwise-blank line between blocks. \s* also collapses a run of several
+  // such lines into a single separator.
+  const blocks = normalized.split(/\n\s*\n/);
+  let start = 0;
+  // The header line can be followed by metadata lines (YouTube-style
+  // "WEBVTT\nKind: captions\nLanguage: en") with no blank line before the first
+  // metadata line -- only before the first CUE. Since blocks are split on blank
+  // lines, that whole header+metadata run is one block; accepting \n right after
+  // WEBVTT (in addition to space/tab/end-of-string) drops the whole thing, not
+  // just a bare "WEBVTT" line.
+  // Known limitation (not worth the complexity here): a non-conformant file with
+  // NO blank line between the header and the first cue will still mis-parse,
+  // since the header and first cue would land in the same block.
+  if (blocks.length && /^WEBVTT( |\t|\n|$)/.test(blocks[0])) start = 1;
+  let seenCueBlock = false;
+  for (let i = start; i < blocks.length; i++) {
+    const block = blocks[i];
+    if (!block || !block.trim()) continue;
+    const lines = block.split('\n');
+    if (/^(NOTE|STYLE|REGION)(\s|$)/.test(lines[0])) {
+      if (!seenCueBlock) prologueParts.push(block);
+      continue; // between-cue NOTE/STYLE/REGION blocks are dropped, not counted as skipped
+    }
+    seenCueBlock = true;
+    let cueLines = lines;
+    let id = null;
+    // A leading non-timing line followed by a valid timing line is a cue id.
+    if (cueLines.length >= 2 && !cueLines[0].includes('-->') && parseCueTimingLine(cueLines[1])) {
+      id = cueLines[0].trim();
+      cueLines = cueLines.slice(1);
+    }
+    if (!cueLines.length || !cueLines[0].includes('-->')) { skipped++; continue; }
+    const timing = parseCueTimingLine(cueLines[0]);
+    if (!timing || !(timing.end > timing.start)) { skipped++; continue; }
+    const textLines = cueLines.slice(1);
+    while (textLines.length && textLines[textLines.length - 1] === '') textLines.pop(); // trailing blank from EOF's single \n, not real cue content
+    if (!textLines.length) { skipped++; continue; }
+    cues.push({ id, start: timing.start, end: timing.end, text: textLines.join('\n'), settings: timing.settings });
+  }
+  return { cues, prologue: prologueParts.join('\n\n'), skipped };
+}
+
+// Parse SRT text into { cues, prologue: '', skipped }. Same cue shape as
+// parseVTT for a uniform editor model, but id is always null (SRT's index
+// numbers regenerate on export, per spec) and settings is always '' (SRT
+// has no cue-settings concept). The leading index line is tolerated if
+// missing. Same skip-and-continue tolerance as parseVTT.
+function parseSRT(text) {
+  const cues = [];
+  let skipped = 0;
+  if (typeof text !== 'string') return { cues, prologue: '', skipped };
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  // See parseVTT's matching comment: blank-ish (whitespace-only) separator
+  // lines, not just a bare "\n\n", are tolerated here too.
+  const blocks = normalized.split(/\n\s*\n/);
+  for (const block of blocks) {
+    if (!block || !block.trim()) continue;
+    let lines = block.split('\n');
+    if (/^\d+$/.test(lines[0].trim())) lines = lines.slice(1);
+    if (!lines.length || !lines[0].includes('-->')) { skipped++; continue; }
+    const timing = parseCueTimingLine(lines[0]);
+    if (!timing || !(timing.end > timing.start)) { skipped++; continue; }
+    const textLines = lines.slice(1);
+    while (textLines.length && textLines[textLines.length - 1] === '') textLines.pop(); // trailing blank from EOF's single \n, not real cue content
+    if (!textLines.length) { skipped++; continue; }
+    cues.push({ id: null, start: timing.start, end: timing.end, text: textLines.join('\n'), settings: '' });
+  }
+  return { cues, prologue: '', skipped };
+}
+
+// Guess a caption file's format from its content first (WEBVTT header, or an
+// SRT-shaped first block), falling back to the filename extension, then
+// defaulting to 'vtt'.
+function detectCaptionFormat(text, filename) {
+  if (typeof text === 'string') {
+    const t = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (/^WEBVTT(\s|$)/.test(t)) return 'vtt';
+    const firstBlock = (t.split(/\n{2,}/)[0] || '').split('\n').filter(l => l.trim() !== '');
+    if (firstBlock.length) {
+      if (/^\d+$/.test(firstBlock[0].trim()) && firstBlock[1] && firstBlock[1].includes('-->')) return 'srt';
+      if (firstBlock[0].includes('-->') && /,\d{1,3}(\s|$)/.test(firstBlock[0])) return 'srt';
+    }
+  }
+  if (typeof filename === 'string') {
+    const m = /\.([a-z0-9]+)$/i.exec(filename.trim());
+    if (m) {
+      const ext = m[1].toLowerCase();
+      if (ext === 'srt') return 'srt';
+      if (ext === 'vtt') return 'vtt';
+    }
+  }
+  return 'vtt';
+}
+
+// Serialize { cues, prologue } back into a WebVTT string. Cues serialize in
+// array order (sorting is the editor's job, not the serializer's).
+function serializeVTT(data) {
+  data = data || {};
+  const cues = Array.isArray(data.cues) ? data.cues : [];
+  const prologue = typeof data.prologue === 'string' ? data.prologue : '';
+  let out = 'WEBVTT\n\n';
+  if (prologue.trim()) out += prologue.replace(/\n+$/, '') + '\n\n';
+  for (const cue of cues) {
+    let block = '';
+    if (cue.id) block += cue.id + '\n';
+    block += formatCaptionTimestamp(cue.start, '.') + ' --> ' + formatCaptionTimestamp(cue.end, '.');
+    if (cue.settings) block += ' ' + cue.settings;
+    block += '\n' + (cue.text || '');
+    out += block + '\n\n';
+  }
+  return out.replace(/\n+$/, '\n');
+}
+
+// Serialize { cues } back into an SRT string with sequential 1-based
+// renumbering (ids are never reused — SRT indices are positional, not
+// identity). Tags/voice-spans in cue text are left untouched.
+function serializeSRT(data) {
+  data = data || {};
+  const cues = Array.isArray(data.cues) ? data.cues : [];
+  let out = '';
+  cues.forEach((cue, i) => {
+    out += String(i + 1) + '\n';
+    out += formatCaptionTimestamp(cue.start, ',') + ' --> ' + formatCaptionTimestamp(cue.end, ',') + '\n';
+    out += (cue.text || '') + '\n\n';
+  });
+  return out.replace(/\n+$/, '\n');
+}
+
+// ============================================================
+// Caption Fixer (DidaWorks)
+// ============================================================
+const $ = id => document.getElementById(id);
+const DRAFT_KEY = "dw-caption-fixer-draft";
+const RULES_KEY = "dw-caption-fixer-wordlist";
+const LIMITS = {lineChars: 42, lines: 2, cps: 20, minDur: 0.7};
+
+const cf = {name: "", format: "vtt", prologue: "", cues: [], undo: null, videoUrl: null, onlyFlagged: false};
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function store(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+function load(key){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function drop(key){ try{ localStorage.removeItem(key); }catch(e){} }
+
+// ---------- problem flags ----------
+function plain(text){ return text.replace(/<[^>]+>/g, ""); }
+function flagsFor(i){
+  const c = cf.cues[i], out = [];
+  const t = plain(c.text).trim();
+  const lines = t.split("\n");
+  const dur = c.end - c.start;
+  if(!t) out.push(["empty", "Empty"]);
+  if(lines.some(l => l.length > LIMITS.lineChars)) out.push(["long", "Long line"]);
+  if(lines.length > LIMITS.lines) out.push(["lines", "3+ lines"]);
+  if(t && dur > 0 && t.replace(/\s+/g, " ").length / dur > LIMITS.cps) out.push(["fast", "Fast"]);
+  if(i > 0 && c.start < cf.cues[i-1].end - 0.001) out.push(["overlap", "Overlaps"]);
+  if(dur < LIMITS.minDur) out.push(["short", "Very short"]);
+  return out;
+}
+const FLAG_NAMES = {long:"Long lines", lines:"3+ lines", fast:"Too fast", overlap:"Overlaps", empty:"Empty", short:"Very short"};
+function renderSummary(){
+  const counts = {}; let flagged = 0;
+  cf.cues.forEach((c, i) => { const f = flagsFor(i); if(f.length) flagged++; f.forEach(([k]) => counts[k] = (counts[k]||0) + 1); });
+  const parts = [`<span><b>${cf.cues.length}</b> lines</span>`, `<span><b>${flagged}</b> with a flag</span>`];
+  for(const k of Object.keys(FLAG_NAMES)) if(counts[k]) parts.push(`<span>${FLAG_NAMES[k]}: <b>${counts[k]}</b></span>`);
+  $("probSummary").innerHTML = parts.join("");
+}
+function flagHtml(i){
+  const f = flagsFor(i);
+  return f.length ? f.map(([k, label]) => `<span class="flag ${k === "empty" || k === "overlap" ? "f-bad" : "f-warn"}">${label}</span>`).join("") : '<span class="flag f-ok">OK</span>';
+}
+
+// ---------- table ----------
+function rowHtml(c, i){
+  return `<tr data-i="${i}">
+    <td class="num">${i+1}</td>
+    <td><input type="text" class="tm" data-w="start" value="${formatCaptionTimestamp(c.start, ".")}" aria-label="Start time, line ${i+1}"><button type="button" class="mini seek" aria-label="Play from line ${i+1}">▶</button></td>
+    <td><input type="text" class="tm" data-w="end" value="${formatCaptionTimestamp(c.end, ".")}" aria-label="End time, line ${i+1}"></td>
+    <td><textarea class="tx" rows="1" aria-label="Caption text, line ${i+1}">${esc(c.text)}</textarea></td>
+    <td class="fl">${flagHtml(i)}</td>
+    <td><button type="button" class="mini del" aria-label="Delete line ${i+1}">✕</button></td>
+  </tr>`;
+}
+function renderCues(){
+  const rows = [];
+  cf.cues.forEach((c, i) => { if(!cf.onlyFlagged || flagsFor(i).length) rows.push(rowHtml(c, i)); });
+  $("cues").innerHTML = rows.join("") || `<tr><td colspan="6" class="hint">${cf.onlyFlagged ? "No flagged lines. Nice." : "No lines yet."}</td></tr>`;
+  $("cues").querySelectorAll("textarea.tx").forEach(fit);
+  renderSummary();
+}
+function fit(ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+function refreshFlags(i){
+  const tr = $("cues").querySelector(`tr[data-i="${i}"]`);
+  if(tr) tr.querySelector(".fl").innerHTML = flagHtml(i);
+  const next = $("cues").querySelector(`tr[data-i="${i+1}"]`);
+  if(next) next.querySelector(".fl").innerHTML = flagHtml(i+1);
+  renderSummary();
+}
+$("cues").addEventListener("input", e => {
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const i = +tr.dataset.i;
+  if(e.target.classList.contains("tx")){ cf.cues[i].text = e.target.value; fit(e.target); refreshFlags(i); changed(); }
+});
+$("cues").addEventListener("change", e => {
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const i = +tr.dataset.i;
+  if(e.target.classList.contains("tm")){
+    const v = parseCaptionTimestamp(e.target.value.trim());
+    const w = e.target.dataset.w;
+    if(v === null){ e.target.value = formatCaptionTimestamp(cf.cues[i][w], "."); setMsg("findMsg", "That time wasn't readable. Use 00:01:02.500.", true); return; }
+    cf.cues[i][w] = v;
+    if(cf.cues[i].end <= cf.cues[i].start) setMsg("findMsg", `Line ${i+1} now ends before it starts. Check its times.`, true);
+    e.target.value = formatCaptionTimestamp(v, ".");
+    refreshFlags(i); changed();
+  }
+});
+$("cues").addEventListener("click", e => {
+  const tr = e.target.closest("tr"); if(!tr) return;
+  const i = +tr.dataset.i;
+  if(e.target.classList.contains("del")){
+    snapshot(`Deleted line ${i+1}`);
+    cf.cues.splice(i, 1); renderCues(); changed();
+  } else if(e.target.classList.contains("seek")){
+    const v = $("video");
+    if(cf.videoUrl){ v.currentTime = cf.cues[i].start + 0.01; v.play().catch(()=>{}); }
+    else setMsg("findMsg", "Add the video in step 1 to play lines.", false);
+  }
+});
+$("onlyFlagged").addEventListener("change", e => { cf.onlyFlagged = e.target.checked; renderCues(); });
+$("addCue").addEventListener("click", () => {
+  const v = $("video");
+  const t = cf.videoUrl ? v.currentTime : (cf.cues.length ? cf.cues[cf.cues.length-1].end : 0);
+  snapshot("Added a line");
+  const cue = {id: null, start: t, end: t + 2, text: "", settings: ""};
+  let idx = cf.cues.findIndex(c => c.start > t); if(idx < 0) idx = cf.cues.length;
+  cf.cues.splice(idx, 0, cue); renderCues(); changed();
+  const ta = $("cues").querySelector(`tr[data-i="${idx}"] .tx`); if(ta) ta.focus();
+});
+
+// ---------- find / replace ----------
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function makeRe(find, matchCase, whole){
+  const body = escRe(find);
+  const src = whole ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body;
+  return new RegExp(src, "gu" + (matchCase ? "" : "i"));
+}
+function replaceEverywhere(find, repl, matchCase, whole){
+  const re = makeRe(find, matchCase, whole); let n = 0;
+  cf.cues.forEach(c => { c.text = c.text.replace(re, () => { n++; return repl; }); });
+  return n;
+}
+function snapshot(label){ cf.undo = {label, cues: cf.cues.map(c => ({...c}))}; $("undoBtn").disabled = false; }
+$("undoBtn").addEventListener("click", () => {
+  if(!cf.undo) return;
+  cf.cues = cf.undo.cues; setMsg("findMsg", `Undone: ${cf.undo.label}.`); cf.undo = null; $("undoBtn").disabled = true;
+  renderCues(); changed();
+});
+$("replAll").addEventListener("click", () => {
+  const find = $("findText").value;
+  if(!find){ setMsg("findMsg", "Type the wrong words in Find first.", true); return; }
+  snapshot(`replace "${find}"`);
+  const n = replaceEverywhere(find, $("replText").value, $("optCase").checked, $("optWord").checked);
+  if(!n){ cf.undo = null; $("undoBtn").disabled = true; setMsg("findMsg", `No matches for "${find}".`); return; }
+  setMsg("findMsg", `Replaced ${n} ${n === 1 ? "time" : "times"}.`);
+  renderCues(); changed();
+});
+
+// ---------- word list ----------
+function getRules(){ return load(RULES_KEY) || []; }
+function setRules(r){ store(RULES_KEY, r); renderRules(); }
+function renderRules(){
+  const r = getRules();
+  $("rules").innerHTML = r.length ? r.map((x, i) => `<li><span><b>${esc(x.find)}</b> → ${esc(x.repl) || "<em>(remove)</em>"}${x.matchCase ? " · match case" : ""}${x.whole ? "" : " · part of words too"}</span> <button type="button" class="mini rdel" data-i="${i}" aria-label="Remove ${esc(x.find)} from the word list">✕</button></li>`).join("")
+    : '<li class="hint">Empty. Use "Save to my word list" after a find-and-replace you\'ll need again.</li>';
+}
+$("rules").addEventListener("click", e => {
+  if(!e.target.classList.contains("rdel")) return;
+  const r = getRules(); r.splice(+e.target.dataset.i, 1); setRules(r);
+});
+$("addRule").addEventListener("click", () => {
+  const find = $("findText").value;
+  if(!find){ setMsg("rulesMsg", "Type the wrong words in Find first.", true); return; }
+  const r = getRules().filter(x => x.find !== find);
+  r.push({find, repl: $("replText").value, matchCase: $("optCase").checked, whole: $("optWord").checked});
+  setRules(r); setMsg("rulesMsg", `Saved "${find}" to your word list.`);
+});
+$("applyRules").addEventListener("click", () => {
+  const r = getRules();
+  if(!r.length){ setMsg("rulesMsg", "Your word list is empty.", true); return; }
+  if(!cf.cues.length){ setMsg("rulesMsg", "Open a caption file first.", true); return; }
+  snapshot("word list");
+  let total = 0; r.forEach(x => total += replaceEverywhere(x.find, x.repl, x.matchCase, x.whole));
+  setMsg("rulesMsg", total ? `Word list applied: ${total} ${total === 1 ? "fix" : "fixes"}.` : "Word list applied: nothing to fix in this file.");
+  if(!total){ cf.undo = null; $("undoBtn").disabled = true; }
+  renderCues(); changed();
+});
+$("exportRules").addEventListener("click", () => {
+  const r = getRules();
+  if(!r.length){ setMsg("rulesMsg", "Your word list is empty.", true); return; }
+  const lines = ["# DidaWorks Caption Fixer word list", "# wrong words => right words   (add [case] to match case, [part] to match inside words)"]
+    .concat(r.map(x => `${x.find} => ${x.repl}${x.matchCase ? " [case]" : ""}${x.whole ? "" : " [part]"}`));
+  saveFile("caption word list.txt", lines.join("\n") + "\n", "text/plain");
+});
+$("importRulesBtn").addEventListener("click", () => $("importRules").click());
+$("importRules").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  const text = await f.text(); const r = getRules(); let added = 0;
+  text.split(/\r?\n/).forEach(line => {
+    if(!line.trim() || line.trim().startsWith("#") || !line.includes("=>")) return;
+    let [find, rest] = line.split("=>"); let repl = rest;
+    const matchCase = /\[case\]/i.test(repl), whole = !/\[part\]/i.test(repl);
+    repl = repl.replace(/\[(case|part)\]/gi, "").trim(); find = find.trim();
+    if(!find) return;
+    const at = r.findIndex(x => x.find === find); const rule = {find, repl, matchCase, whole};
+    if(at >= 0) r[at] = rule; else r.push(rule);
+    added++;
+  });
+  setRules(r); setMsg("rulesMsg", added ? `Imported ${added} ${added === 1 ? "entry" : "entries"}.` : "No entries found. Each line should look like: a sink => async", !added);
+});
+
+// ---------- open files ----------
+function setMsg(id, text, err){ const m = $(id); m.textContent = text; m.className = "status" + (err ? " err" : ""); }
+function showWork(){ ["fixSec","checkSec","saveSec"].forEach(id => $(id).hidden = false); }
+function openCaptions(text, name){
+  const fmt = detectCaptionFormat(text, name);
+  const parsed = fmt === "srt" ? parseSRT(text) : parseVTT(text);
+  if(!parsed.cues.length){ setMsg("capName", `No caption lines found in ${name}. Is it a .vtt or .srt file?`, true); return false; }
+  cf.name = name; cf.format = fmt; cf.prologue = parsed.prologue; cf.cues = parsed.cues; cf.undo = null; $("undoBtn").disabled = true;
+  setMsg("capName", `${name}: ${parsed.cues.length} lines` + (parsed.skipped ? `. ${parsed.skipped} unreadable ${parsed.skipped === 1 ? "block was" : "blocks were"} skipped.` : "."));
+  $("draftBanner").hidden = true;
+  showWork(); renderCues(); changed();
+  return true;
+}
+async function pickCaptions(file){
+  if(!file) return;
+  try{ openCaptions(await file.text(), file.name); }
+  catch(err){ setMsg("capName", "Couldn't read that file: " + (err.message || err), true); }
+}
+const dropEl = $("drop");
+dropEl.addEventListener("click", () => $("capFile").click());
+dropEl.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("capFile").click(); } });
+dropEl.addEventListener("dragover", e => { e.preventDefault(); dropEl.classList.add("over"); });
+dropEl.addEventListener("dragleave", () => dropEl.classList.remove("over"));
+dropEl.addEventListener("drop", e => {
+  e.preventDefault(); dropEl.classList.remove("over");
+  const files = Array.from(e.dataTransfer.files);
+  const cap = files.find(f => /\.(vtt|srt)$/i.test(f.name)); const vid = files.find(f => /^video\//.test(f.type));
+  if(cap) pickCaptions(cap); if(vid) pickVideo(vid);
+  if(!cap && !vid) setMsg("capName", "That isn't a .vtt or .srt file.", true);
+});
+$("capFile").addEventListener("change", e => { pickCaptions(e.target.files[0]); e.target.value = ""; });
+$("vidBtn").addEventListener("click", () => $("vidFile").click());
+$("vidFile").addEventListener("change", e => { pickVideo(e.target.files[0]); e.target.value = ""; });
+function pickVideo(file){
+  if(!file) return;
+  if(cf.videoUrl) URL.revokeObjectURL(cf.videoUrl);
+  cf.videoUrl = URL.createObjectURL(file);
+  const v = $("video"); v.src = cf.videoUrl;
+  $("playerWrap").hidden = false;
+  v.onerror = () => setMsg("vidName", `This browser can't play ${file.name}. You can still fix the captions without it.`, true);
+  setMsg("vidName", file.name);
+  updateTrack();
+}
+
+// ---------- live preview track + highlight ----------
+let trackUrl = null, trackTimer = null;
+function updateTrack(){
+  if(!cf.videoUrl) return;
+  const t = $("track");
+  if(trackUrl) URL.revokeObjectURL(trackUrl);
+  trackUrl = URL.createObjectURL(new Blob([serializeVTT({cues: sortedCues(), prologue: ""})], {type: "text/vtt"}));
+  t.src = trackUrl;
+  if(t.track) t.track.mode = "showing";
+}
+$("video").addEventListener("timeupdate", () => {
+  const t = $("video").currentTime;
+  const i = cf.cues.findIndex(c => t >= c.start && t < c.end);
+  $("cues").querySelectorAll("tr.now").forEach(tr => tr.classList.remove("now"));
+  if(i >= 0){ const tr = $("cues").querySelector(`tr[data-i="${i}"]`); if(tr) tr.classList.add("now"); }
+});
+
+// ---------- autosave ----------
+let saveTimer = null;
+function changed(){
+  clearTimeout(trackTimer); trackTimer = setTimeout(updateTrack, 600);
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => {
+    if(!cf.cues.length) return;
+    const ok = store(DRAFT_KEY, {name: cf.name, format: cf.format, prologue: cf.prologue, cues: cf.cues, savedAt: Date.now()});
+    if(!ok) setMsg("saveMsg", "This browser didn't allow saving a draft, so save your file before closing the tab.", true);
+  }, 800);
+}
+function checkDraft(){
+  const d = load(DRAFT_KEY);
+  if(!d || !d.cues || !d.cues.length) return;
+  $("draftText").textContent = `You have unsaved work on ${d.name} (${d.cues.length} lines, ${new Date(d.savedAt).toLocaleString()}).`;
+  $("draftBanner").hidden = false;
+  $("draftContinue").onclick = () => {
+    cf.name = d.name; cf.format = d.format; cf.prologue = d.prologue || ""; cf.cues = d.cues;
+    setMsg("capName", `${d.name}: ${d.cues.length} lines (restored draft). Add the video again if you want to play lines.`);
+    $("draftBanner").hidden = true; showWork(); renderCues();
+  };
+  $("draftDiscard").onclick = () => { drop(DRAFT_KEY); $("draftBanner").hidden = true; };
+}
+
+// ---------- save ----------
+function sortedCues(){ return cf.cues.slice().sort((a, b) => a.start - b.start); }
+async function saveFile(filename, text, type){
+  const blob = new Blob([text], {type});
+  try{
+    if(window.claude && typeof window.claude.use === "function"){
+      const dl = await window.claude.use("downloads");
+      if(dl){ await dl.save({filename, data: blob}); return "saved"; }
+    }
+  }catch(err){ if(err && err.code === "declined") return "declined"; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return "saved";
+}
+function outName(ext){ return (cf.name || "captions").replace(/\.[^./\\]+$/, "") + " (fixed)." + ext; }
+function checkBeforeSave(){
+  const bad = cf.cues.filter(c => !(c.end > c.start)).length;
+  if(bad){ setMsg("saveMsg", `${bad} ${bad === 1 ? "line ends" : "lines end"} before ${bad === 1 ? "it starts" : "they start"}. Fix ${bad === 1 ? "its" : "their"} times first.`, true); return false; }
+  return true;
+}
+$("saveVtt").addEventListener("click", async () => {
+  if(!checkBeforeSave()) return;
+  const r = await saveFile(outName("vtt"), serializeVTT({cues: sortedCues(), prologue: cf.prologue}), "text/vtt");
+  setMsg("saveMsg", r === "declined" ? "Save cancelled." : `Saved ${outName("vtt")}.`);
+});
+$("saveSrt").addEventListener("click", async () => {
+  if(!checkBeforeSave()) return;
+  const r = await saveFile(outName("srt"), serializeSRT({cues: sortedCues()}), "application/x-subrip");
+  setMsg("saveMsg", r === "declined" ? "Save cancelled." : `Saved ${outName("srt")}.`);
+});
+
+renderRules();
+checkDraft();
+window.__cf = {cf, flagsFor, replaceEverywhere, parseVTT, parseSRT, serializeVTT, serializeSRT};
+
+})();
+</script>
+<footer class="sitefoot"><div class="in"><span class="brand">DidaWorks</span><span>Free and open source: <a href="/licenses/#mit">MIT License</a>, except where a page says otherwise.</span><a href="/licenses/">Licenses and attributions</a><a href="/licenses/#privacy">Privacy</a><a href="https://github.com/DidaWorks/commons/discussions">Suggest a feature in DidaCommons</a><a href="https://github.com/DidaWorks/didaworks.github.io">Source on GitHub</a><span class="credit">Made by Blue Brazelton</span></div></footer>
+<script data-goatcounter="https://didaworks.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
